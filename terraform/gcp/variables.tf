@@ -10,7 +10,7 @@ variable "region" {
 
 variable "miniflux_image" {
   type    = string
-  default = "miniflux/miniflux:2.3.3"
+  default = "docker.io/miniflux/miniflux:2.3.6"
 }
 
 variable "sb_org_id" {
