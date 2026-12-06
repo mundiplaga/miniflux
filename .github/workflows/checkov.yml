@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "terraform/gcp/**"
+      - "terraform/aws/**"
   push:
     branches:
       - main
     paths:
       - "terraform/gcp/**"
+      - "terraform/aws/**"
   workflow_dispatch:
 
 permissions:
@@ -18,6 +20,9 @@ permissions:
 jobs:
   checkov:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        directory: [gcp, aws]
 
     steps:
       - name: Checkout
@@ -26,13 +31,13 @@ jobs:
       - name: Run Checkov
         uses: bridgecrewio/checkov-action@v12
         with:
-          directory: terraform/gcp
+          directory: terraform/${{ matrix.directory }}
           framework: terraform
           output_format: cli,sarif
-          output_file_path: console,results.sarif
+          output_file_path: console,results-${{ matrix.directory }}.sarif
 
       - name: Upload SARIF
         if: always()
         uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: results.sarif
+          sarif_file: results-${{ matrix.directory }}.sarif

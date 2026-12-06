@@ -2,7 +2,9 @@ version: 2
 
 updates:
   - package-ecosystem: terraform
-    directory: /terraform/gcp
+    directories:
+      - /terraform/gcp
+      - /terraform/aws
     schedule:
       interval: weekly
 
