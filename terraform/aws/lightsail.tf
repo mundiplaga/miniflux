@@ -27,7 +27,6 @@ resource "aws_lightsail_container_service" "miniflux" {
 }
 
 resource "aws_lightsail_container_service_deployment_version" "miniflux" {
-  for_each = toset(local.secrets)
   container {
     container_name = "miniflux"
     image          = "docker.io/miniflux/miniflux:2.3.6"
@@ -38,8 +37,8 @@ resource "aws_lightsail_container_service_deployment_version" "miniflux" {
       LOG_FORMAT     = "json"
       LOG_LEVEL      = "warning"
       RUN_MIGRATIONS = "1"
-      ADMIN_PASSWORD = data.aws_secretsmanager_secret_version.miniflux_secrets[each.value].secret_string
-      DATABASE_URL   = data.aws_secretsmanager_secret_version.miniflux_secrets[each.value].secret_string
+      ADMIN_PASSWORD = data.aws_secretsmanager_secret_version.miniflux_secrets["pg-password"].secret_string
+      DATABASE_URL   = data.aws_secretsmanager_secret_version.miniflux_secrets["pg-url"].secret_string
     }
 
     ports = {
