@@ -38,8 +38,8 @@ resource "aws_lightsail_container_service_deployment_version" "miniflux" {
       LOG_FORMAT     = "json"
       LOG_LEVEL      = "warning"
       RUN_MIGRATIONS = "1"
-      ADMIN_PASSWORD = data.aws_secretsmanager_secret_version.miniflux_secrets[each.value].secret_string
-      DATABASE_URL   = data.aws_secretsmanager_secret_version.miniflux_secrets[each.value].secret_string
+      ADMIN_PASSWORD = data.aws_secretsmanager_secret_version.miniflux_secrets["pg-password"].secret_string
+      DATABASE_URL   = data.aws_secretsmanager_secret_version.miniflux_secrets["pg-url"].secret_string
     }
 
     ports = {
