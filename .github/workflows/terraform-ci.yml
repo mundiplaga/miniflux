@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - "terraform/gcp/**"
+      - "terraform/aws/**"
       - ".github/workflows/terraform-ci.yml"
   push:
     branches:
       - main
     paths:
       - "terraform/gcp/**"
+      - "terraform/aws/**"
       - ".github/workflows/terraform-ci.yml"
 
 permissions:
@@ -18,10 +20,13 @@ permissions:
 jobs:
   terraform:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        directory: [gcp, aws]
 
     defaults:
       run:
-        working-directory: terraform/gcp
+        working-directory: terraform/${{ matrix.directory }}
 
     steps:
       - uses: actions/checkout@v7
