@@ -1,7 +1,9 @@
 locals {
   secrets = [
     "pg-url",
-    "pg-password"
+    "pg-password",
+    "oauth-client-id",
+    "oauth-client-secret"
   ]
 }
 
