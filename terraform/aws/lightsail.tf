@@ -27,7 +27,6 @@ resource "aws_lightsail_container_service" "miniflux" {
 }
 
 resource "aws_lightsail_container_service_deployment_version" "miniflux" {
-  for_each = toset(local.secrets)
   container {
     container_name = "miniflux"
     image          = "docker.io/miniflux/miniflux:2.3.6"
