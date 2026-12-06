@@ -12,46 +12,54 @@ resource "aws_secretsmanager_secret" "miniflux_secrets" {
   name     = each.value
 }
 
-# resource "aws_lightsail_container_service" "miniflux" {
-#   name              = "miniflux"
-#   power             = "nano"
-#   region            = var.aws_region
-#   scale             = 1
-#   is_disabled       = false
+data "aws_secretsmanager_secret_version" "miniflux_secrets" {
+  for_each  = toset(local.secrets)
+  secret_id = aws_secretsmanager_secret.miniflux_secrets[each.value].id
+}
 
-# }
+resource "aws_lightsail_container_service" "miniflux" {
+  name        = "miniflux"
+  power       = "nano"
+  region      = var.aws_region
+  scale       = 1
+  is_disabled = false
 
-# resource "aws_lightsail_container_service_deployment_version" "miniflux" {
-#   container {
-#     container_name = "miniflux"
-#     image          = "docker.io/miniflux/miniflux:2.3.6"
+}
 
-#     environment = {
-#       ADMIN_USERNAME = "admin"
-#       CREATE_ADMIN = "1"
-#       LOG_FORMAT = "json"
-#       LOG_LEVEL = "warning"
-#       RUN_MIGRATIONS = "1"
-#     }
+resource "aws_lightsail_container_service_deployment_version" "miniflux" {
+  for_each = toset(local.secrets)
+  container {
+    container_name = "miniflux"
+    image          = "docker.io/miniflux/miniflux:2.3.6"
 
-#     ports = {
-#       8080 = "HTTP"
-#     }
-#   }
+    environment = {
+      ADMIN_USERNAME = "admin"
+      CREATE_ADMIN   = "1"
+      LOG_FORMAT     = "json"
+      LOG_LEVEL      = "warning"
+      RUN_MIGRATIONS = "1"
+      ADMIN_PASSWORD = data.aws_secretsmanager_secret_version.miniflux_secrets[each.value].secret_string
+      DATABASE_URL   = data.aws_secretsmanager_secret_version.miniflux_secrets[each.value].secret_string
+    }
 
-#   public_endpoint {
-#     container_name = "miniflux"
-#     container_port = 8080
+    ports = {
+      8080 = "HTTP"
+    }
+  }
 
-#     health_check {
-#       healthy_threshold   = 2
-#       unhealthy_threshold = 2
-#       timeout_seconds     = 2
-#       interval_seconds    = 5
-#       path                = "/"
-#       success_codes       = "200-499"
-#     }
-#   }
+  public_endpoint {
+    container_name = "miniflux"
+    container_port = 8080
 
-#   service_name = aws_lightsail_container_service.miniflux.name
-# }
+    health_check {
+      healthy_threshold   = 2
+      unhealthy_threshold = 2
+      timeout_seconds     = 2
+      interval_seconds    = 5
+      path                = "/"
+      success_codes       = "200-499"
+    }
+  }
+
+  service_name = aws_lightsail_container_service.miniflux.name
+}
