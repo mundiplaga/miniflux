@@ -6,8 +6,10 @@ locals {
 }
 
 resource "aws_secretsmanager_secret" "miniflux_secrets" {
+  #checkov:skip=CKV2_AWS_57:Password rotation is day 2
+  #checkov:skip=CKV_AWS_149:KMS ignored for cost savings purposes in demo repo
   for_each = toset(local.secrets)
-  name = each.value
+  name     = each.value
 }
 
 # resource "aws_lightsail_container_service" "miniflux" {
