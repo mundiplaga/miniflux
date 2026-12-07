@@ -34,13 +34,18 @@ resource "aws_lightsail_container_service_deployment_version" "miniflux" {
     image          = "docker.io/miniflux/miniflux:2.3.6"
 
     environment = {
-      ADMIN_USERNAME = "admin"
-      CREATE_ADMIN   = "1"
-      LOG_FORMAT     = "json"
-      LOG_LEVEL      = "warning"
-      RUN_MIGRATIONS = "1"
-      ADMIN_PASSWORD = data.aws_secretsmanager_secret_version.miniflux_secrets["pg-password"].secret_string
-      DATABASE_URL   = data.aws_secretsmanager_secret_version.miniflux_secrets["pg-url"].secret_string
+      ADMIN_USERNAME       = "admin"
+      CREATE_ADMIN         = "1"
+      LOG_FORMAT           = "json"
+      LOG_LEVEL            = "warning"
+      RUN_MIGRATIONS       = "1"
+      ADMIN_PASSWORD       = data.aws_secretsmanager_secret_version.miniflux_secrets["pg-password"].secret_string
+      DATABASE_URL         = data.aws_secretsmanager_secret_version.miniflux_secrets["pg-url"].secret_string
+      OAUTH2_PROVIDER      = "google"
+      OAUTH2_REDIRECT_URL  = "https://miniflux.9eepyyds4efca.us-east-2.cs.amazonlightsail.com/oauth2/google/callback"
+      OAUTH2_USER_CREATION = "1"
+      OAUTH2_CLIENT_SECRET = data.aws_secretsmanager_secret_version.miniflux_secrets["oauth-client-secret"].secret_string
+      OAUTH2_CLIENT_ID     = data.aws_secretsmanager_secret_version.miniflux_secrets["oauth-client-id"].secret_string
     }
 
     ports = {
